@@ -33,12 +33,13 @@ jobs:
       - name: Configure CMake
         shell: pwsh
         run: |
-          cmake -B build -G "Visual Studio 17 2022" -A x64 `
+          cmake -B build `
             -DGGML_CUDA=ON `
             -DCMAKE_CUDA_ARCHITECTURES="86" `
             -DLLAMA_BUILD_SERVER=ON `
             -DLLAMA_BUILD_TESTS=OFF `
-            -DLLAMA_BUILD_EXAMPLES=OFF
+            -DLLAMA_BUILD_EXAMPLES=OFF `
+            -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
 
       - name: Build llama-server
         shell: pwsh
