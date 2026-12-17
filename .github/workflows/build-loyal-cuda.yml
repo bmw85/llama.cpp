@@ -7,21 +7,22 @@ jobs:
   build-win-cuda:
     runs-on: windows-latest
     steps:
-      - name: Checkout llama.cpp at target commit
+      - name: Checkout llama.cpp
         uses: actions/checkout@v4
         with:
           repository: ggml-org/llama.cpp
-          ref: 1f1e6cb26
+          fetch-depth: 0
 
-      - name: Download and apply Loyal AI patch
+      - name: Switch to Loyal AI commit and apply patch
         shell: pwsh
         run: |
-          $files = (Invoke-RestMethod "https://huggingface.co").siblings.rfilename
-          $patchName = $files | Where-Object { $_ -match '\.(patch|diff)$' } | Select-Object -First 1
-          if (-not $patchName) { throw "Patch file not found in LoyalAI/loyal-6gb" }
-          Write-Host "Downloading patch: $patchName"
-          Invoke-WebRequest "https://huggingface.co" -OutFile "loyal.patch"
+          $repo = "https://huggingface.co/LoyalAI/loyal-6gb/tree/main/runtime"
+          $commit = (Invoke-RestMethod "$repo/llama-cpp-base-commit.txt").Trim()
+          Write-Host "Target commit: $commit"
+          git checkout $commit
+          Invoke-WebRequest "$repo/llama-cpp-explicit-post.patch" -OutFile "loyal.patch"
           git apply --whitespace=nowarn loyal.patch
+
 
       - name: Setup CUDA 12.4
         uses: Jimver/cuda-toolkit@v0.2.16
