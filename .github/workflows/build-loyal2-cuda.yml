@@ -27,7 +27,6 @@ jobs:
         uses: Jimver/cuda-toolkit@v0.2.16
         with:
           cuda: '12.4.1'
-          sub-packages: '["nvcc", "cublas", "cublas_dev", "cudart"]'
 
       - name: Install Ninja
         run: choco install ninja -y
