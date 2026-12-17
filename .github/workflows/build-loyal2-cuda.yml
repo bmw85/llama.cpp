@@ -39,6 +39,7 @@ jobs:
             -DGGML_NATIVE=OFF ^
             -DGGML_CUDA=ON ^
             -DCMAKE_CUDA_ARCHITECTURES="86" ^
+            -DLLAMA_CURL=OFF ^
             -DLLAMA_BUILD_SERVER=ON ^
             -DLLAMA_BUILD_TESTS=OFF ^
             -DLLAMA_BUILD_EXAMPLES=OFF
@@ -53,6 +54,8 @@ jobs:
           Copy-Item "$env:CUDA_PATH\bin\cudart64_*.dll" -Destination "dist\" -ErrorAction SilentlyContinue
           Copy-Item "$env:CUDA_PATH\bin\cublas64_*.dll" -Destination "dist\" -ErrorAction SilentlyContinue
           Copy-Item "$env:CUDA_PATH\bin\cublasLt64_*.dll" -Destination "dist\" -ErrorAction SilentlyContinue
+          Copy-Item "C:\Windows\System32\libomp140.x86_64.dll" -Destination "dist\" -ErrorAction SilentlyContinue
+
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
