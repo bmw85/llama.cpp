@@ -1,0 +1,58 @@
+name: Build Loyal-6GB CUDA (RTX 3080 Ti)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-win-cuda:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout llama.cpp at target commit
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 1f1e6cb26
+
+      - name: Download and apply Loyal AI patch
+        shell: pwsh
+        run: |
+          $files = (Invoke-RestMethod "https://huggingface.co").siblings.rfilename
+          $patchName = $files | Where-Object { $_ -match '\.(patch|diff)$' } | Select-Object -First 1
+          if (-not $patchName) { throw "Patch file not found in LoyalAI/loyal-6gb" }
+          Write-Host "Downloading patch: $patchName"
+          Invoke-WebRequest "https://huggingface.co" -OutFile "loyal.patch"
+          git apply --whitespace=nowarn loyal.patch
+
+      - name: Setup CUDA 12.4
+        uses: Jimver/cuda-toolkit@v0.2.16
+        with:
+          cuda: '12.4.1'
+          sub-packages: '["nvcc", "cublas", "cublas_dev", "cudart"]'
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64 ^
+            -DGGML_CUDA=ON ^
+            -DCMAKE_CUDA_ARCHITECTURES="86" ^
+            -DLLAMA_BUILD_SERVER=ON ^
+            -DLLAMA_BUILD_TESTS=OFF ^
+            -DLLAMA_BUILD_EXAMPLES=OFF
+
+      - name: Build llama-server
+        run: cmake --build build --config Release --target llama-server -j
+
+      - name: Package binaries and CUDA DLLs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item "build\bin\Release\*.exe" -Destination "dist\"
+          Copy-Item "build\bin\Release\*.dll" -Destination "dist\"
+          Copy-Item "$env:CUDA_PATH\bin\cudart64_*.dll" -Destination "dist\"
+          Copy-Item "$env:CUDA_PATH\bin\cublas64_*.dll" -Destination "dist\"
+          Copy-Item "$env:CUDA_PATH\bin\cublasLt64_*.dll" -Destination "dist\"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-server-loyal-win-cuda-sm86
+          path: dist/
