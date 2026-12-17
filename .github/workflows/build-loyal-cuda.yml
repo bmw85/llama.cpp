@@ -33,13 +33,20 @@ jobs:
       - name: Configure CMake
         shell: pwsh
         run: |
-          cmake -B build `
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          Import-Module "$vsPath\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments "-arch=amd64"
+          
+          cmake -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
             -DGGML_CUDA=ON `
             -DCMAKE_CUDA_ARCHITECTURES="86" `
+            -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler" `
             -DLLAMA_BUILD_SERVER=ON `
             -DLLAMA_BUILD_TESTS=OFF `
-            -DLLAMA_BUILD_EXAMPLES=OFF `
-            -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
+            -DLLAMA_BUILD_EXAMPLES=OFF
+
 
       - name: Build llama-server
         shell: pwsh
