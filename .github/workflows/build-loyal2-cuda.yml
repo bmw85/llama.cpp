@@ -1,4 +1,4 @@
-name: Build Loyal-6GB CUDA (RTX 3080 Ti)
+name: Build 2 Loyal-6GB CUDA (RTX 3080 Ti)
 
 on:
   workflow_dispatch:
