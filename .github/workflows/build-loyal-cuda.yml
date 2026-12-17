@@ -16,7 +16,7 @@ jobs:
       - name: Switch to Loyal AI commit and apply patch
         shell: pwsh
         run: |
-          $repo = "https://huggingface.co/LoyalAI/loyal-6gb/tree/main/runtime"
+          $repo = "https://huggingface.co/LoyalAI/loyal-6gb/resolve/main/runtime"
           $commit = (Invoke-RestMethod "$repo/llama-cpp-base-commit.txt").Trim()
           Write-Host "Target commit: $commit"
           git checkout $commit
